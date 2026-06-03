@@ -17,7 +17,7 @@
   --accent-foreground: 255 255 255;
 
   --card: 29 31 33;
-  --card-foreground: 0 0 0;
+  --card-foreground: 255 255 255;
 
   --badge-primary: 19 161 14;
   --badge-foreground: 255 255 255;
@@ -29,19 +29,16 @@
   --muted: 69 69 69;
   --muted-foreground: 102 102 102;
 
-  --border: 102 102 102;
+  /* --border: 102 102 102; */
+  --border: 48 48 48;
 
   --radius-base: 0.5rem;
   --radius-xs: 0.25rem;
-
-  --telerik-grid-padding: 1rem;
-  --telerik-grid-gap: var(--telerik-grid-padding);
 }
 
 html,
 body {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background-color: rgb(var(--background)) !important;
 }
 
 h1:focus {
@@ -205,11 +202,137 @@ div.appbar-bottom {
 }
 
 /* Telerik Grid Styles */
-.expert-cell {
+/* .k-grid {
+  border-radius: var(--radius-base);
+  border: none;
+}
+
+.k-table, .k-table-thead{
+  background-color: rgb(var(--card)) !important;
+  color: rgb(var(--card-foreground)) !important;
+}
+
+.k-grid-header-menu {
+  color: rgb(var(--card-foreground)) !important;
+}
+
+.k-grid-header-menu:hover {
+  color: rgb(var(--card)) !important;
+}
+
+.k-grid-pager {
+  background-color: rgb(var(--card));
+  color: rgb(var(--card-foreground));
+}
+
+.k-picker, .k-picker:hover {
+  border: 1px solid rgb(var(--border));
+  background-color: rgb(var(--card));
+  color: rgb(var(--card-foreground));
+}
+
+.k-pager-numbers .k-button {
+  color: rgb(var(--card-foreground)) !important;
+}
+
+.k-selected > td, .k-table-tbody .k-table-row:hover {
+  background-color: rgb(var(--accent)) !important;
+}
+
+.k-checkbox:checked {
+  background-color: rgb(var(--positive));
+  border-color: rgb(var(--positive));
+}
+
+.k-table-td {
+  white-space: nowrap !important;
+}
+
+.btn-edit, .btn-delete {
+  background-color: transparent;
+  border: none;
+  color: rgb(var(--card-foreground));
+  cursor: pointer;
+}
+
+.badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
-.k-grid-header {
+.active {
+  background-color: rgb(var(--badge-primary) / 0.5);
+  color: rgb(var(--badge-foreground));
 }
+
+.inactive {
+  background-color: rgb(var(--badge-background) / 0.5);
+  color: rgb(var(--badge-foreground));
+}
+
+.temp-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+} */
+
+/* Telerik Grid Layout Styles */
+
+/* ── Desktop ── */
+/* @media (min-width: 769px) {
+    // Hide checkbox and filter
+    .k-grid-toolbar > *:nth-child(1),
+    .k-grid-toolbar > *:nth-child(5) {
+        display: none;
+    }
+
+    // Delete on the far left
+    .k-grid-toolbar > *:nth-child(3) { order: 1; }
+
+    // Spacer pushes remaining items to the right
+    .k-grid-toolbar > *:nth-child(2) { order: 2; }
+
+    // Search and Refresh on the far right
+    .k-grid-toolbar > *:nth-child(4) { order: 3; }
+    .k-grid-toolbar > *:nth-child(6) { order: 4; }
+}
+
+/* ── Mobile ── */
+/* @media (max-width: 768px) {
+    // Row 1 — Search, Filter, Refresh
+    .k-grid-toolbar > *:nth-child(4),
+    .k-grid-toolbar > *:nth-child(5),
+    .k-grid-toolbar > *:nth-child(6) {
+        order: 1;
+    }
+
+    // Search fills remaining row space
+    .k-grid-toolbar > *:nth-child(4) {
+        flex: 1;
+    }
+
+    .k-grid-toolbar > *:nth-child(4) .k-searchbox,
+    .k-grid-toolbar > *:nth-child(4) .k-searchbox input {
+        width: 100%;
+    }
+
+    // Invisible row break between the two rows
+    .k-grid-toolbar::after {
+        content: '';
+        flex-basis: 100%;
+        height: 0;
+        order: 2;
+    }
+
+    // Row 2 — Checkbox, Spacer, Delete
+    .k-grid-toolbar > *:nth-child(1),
+    .k-grid-toolbar > *:nth-child(2),
+    .k-grid-toolbar > *:nth-child(3) {
+        order: 3;
+    }
+} */

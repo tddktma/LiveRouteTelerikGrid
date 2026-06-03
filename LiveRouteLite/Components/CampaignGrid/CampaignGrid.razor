@@ -1,7 +1,75 @@
 @inject CampaignService CampaignService
 @inject IJSRuntime JSRuntime
 
-<TelerikGrid Data="@campaigns" SelectionMode="GridSelectionMode.Multiple">
+<TelerikGrid @ref="GridRef" EditMode="@GridEditMode.Popup" Data="@campaigns" SelectionMode="@GridSelectionMode.Multiple"
+             FilterMode="@GridFilterMode.FilterMenu" Pageable="true" Sortable="true" Resizable="true"
+             DataLayoutMode="@(Mobile ? GridDataLayoutMode.Stacked : GridDataLayoutMode.Columns)"
+             SelectedItems="@SelectedCampaigns"
+             SelectedItemsChanged="@( (IEnumerable<Campaign> newSelected) => OnRowSelect(newSelected) )">
+    <GridSettings>
+        <GridPagerSettings InputType="@(Mobile ? PagerInputType.Input : PagerInputType.Buttons)" PageSizes="@PageSizes">
+        </GridPagerSettings>
+
+        <GridToolBarSettings OverflowMode="GridToolBarOverflowMode.None" ShowInactiveTools="true">
+        </GridToolBarSettings>
+    </GridSettings>
+
+    @* Non-CSS approach *@
+    @* <GridToolBar>
+        @if (Mobile)
+        {
+            <GridToolBarSearchBoxTool />
+            <GridToolBarFilterTool />
+            <GridToolBarCustomTool>
+                <TelerikButton Icon="@SvgIcon.ArrowRotateCw" FillMode="@ThemeConstants.Button.FillMode.Outline" />
+            </GridToolBarCustomTool>
+            <GridToolBarCustomTool>
+                <span class="toolbar-select-all">
+                    <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
+                                     Indeterminate="@IsIndeterminate" />
+                </span>
+            </GridToolBarCustomTool>
+            <GridToolBarSpacerTool />
+            <GridToolBarDeleteTool>Delete Campaign (@SelectedCampaigns.Count())</GridToolBarDeleteTool>
+        }
+        else
+        {
+            <GridToolBarDeleteTool>Delete Campaign (@SelectedCampaigns.Count())</GridToolBarDeleteTool>
+            <GridToolBarSpacerTool />
+            <GridToolBarSearchBoxTool />
+            <GridToolBarCustomTool>
+                <TelerikButton Icon="@SvgIcon.ArrowRotateCw" FillMode="@ThemeConstants.Button.FillMode.Outline" />
+            </GridToolBarCustomTool>
+        }
+    </GridToolBar> *@
+
+    @* CSS approach *@
+    @* <GridToolBar>
+        <GridToolBarCustomTool>
+            <span class="toolbar-select-all">
+                <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
+                                 Indeterminate="@IsIndeterminate" />
+            </span>
+        </GridToolBarCustomTool>
+        <GridToolBarSpacerTool />
+        <GridToolBarDeleteTool>Delete Campaign (@SelectedCampaigns.Count())</GridToolBarDeleteTool>
+        <GridToolBarSearchBoxTool />
+        <GridToolBarFilterTool />
+        <GridToolBarCustomTool>
+            <TelerikButton Icon="@SvgIcon.ArrowRotateCw" FillMode="@ThemeConstants.Button.FillMode.Outline" />
+        </GridToolBarCustomTool>
+    </GridToolBar> *@
+
+    @* GridToolBarTemplate approach (Does not support built-in adaptive) *@
+    <GridToolBarTemplate>
+        <div style="display: flex; width: 100%; justify-content: space-between;">
+            <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
+                             Indeterminate="@IsIndeterminate" />
+            <GridCommandButton Command="Delete" Icon="@SvgIcon.Trash">Delete Campaign (@SelectedCampaigns.Count())
+            </GridCommandButton>
+        </div>
+    </GridToolBarTemplate>
+
     <GridColumns>
         <GridCheckboxColumn />
         <GridColumn Field="@nameof(Campaign.CampaignName)" Title="Campaign Name" />
@@ -32,23 +100,75 @@
                 @{
                     var item = (Campaign)context;
                 }
-                <span class="expert-cell">
+                <span class="temp-cell">
                     @item.AssignedExperts
                     <TelerikSvgIcon Icon="@SvgIcon.User" />
                 </span>
             </Template>
         </GridColumn>
+        <GridColumn Field="@nameof(Campaign.LiveRouteUrl)" Title="LiveRoute URL">
+            <Template>
+                @{
+                    var item = (Campaign)context;
+                }
+                <span class="temp-cell">
+                    <span title="@item.LiveRouteUrl">@item.LiveRouteUrl</span>
+                    <TelerikButton Icon="@SvgIcon.Copy" FillMode="@ThemeConstants.Button.FillMode.Outline"
+                                   Size="@ThemeConstants.Button.Size.Small" Class="btn-copy"
+                                   OnClick="@(() => CopyToClipboardAsync(item.LiveRouteUrl))" />
+                </span>
+            </Template>
+        </GridColumn>
+        <GridColumn Field="@nameof(Campaign.TrafficSource)" Title="Traffic Source" />
+        <GridColumn Field="@nameof(Campaign.Availability)" Title="Availability" />
+        <GridCommandColumn Title="Actions">
+            <GridCommandButton Class="btn-edit" Command="Edit" Icon="@SvgIcon.Pencil"></GridCommandButton>
+            <GridCommandButton Class="btn-delete" Command="Delete" Icon="@SvgIcon.Trash"></GridCommandButton>
+        </GridCommandColumn>
     </GridColumns>
 </TelerikGrid>
 
+<TelerikMediaQuery Media="(max-width: 768px)" OnChange="((changed) => Mobile = changed)"></TelerikMediaQuery>
+
 @code {
+    public TelerikGrid<Campaign>? GridRef { get; set; }
     private List<Campaign> campaigns = [];
+    private IEnumerable<Campaign> SelectedCampaigns { get; set; } = Enumerable.Empty<Campaign>();
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 15, 30, null };
+    private bool Mobile { get; set; }
+    private bool IsAllSelected => campaigns.Count > 0 && SelectedCampaigns.Count() == campaigns.Count;
+    private bool IsIndeterminate => SelectedCampaigns.Any() && SelectedCampaigns.Count() < campaigns.Count;
     protected override async Task OnInitializedAsync()
     {
         campaigns = await CampaignService.GetCampaignsAsync();
+        SelectedCampaigns = new List<Campaign>();
     }
+    @* protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await GridRef!.AutoFitAllColumnsAsync();
+        }
+    }
+    private async Task AutoFitAllColumns()
+    {
+        await GridRef!.AutoFitAllColumnsAsync();
+    } *@
     private async Task CopyToClipboardAsync(string text)
     {
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+    }
+    protected void OnRowSelect(IEnumerable<Campaign> campaigns)
+    {
+        // Update the SelectedItems collection manually.
+        // When using two-way binding, this happens automatically.
+        SelectedCampaigns = campaigns;
+        StateHasChanged();
+    }
+    private void OnSelectAllChanged(bool selectAll)
+    {
+        SelectedCampaigns = selectAll
+            ? new List<Campaign>(campaigns)
+            : Enumerable.Empty<Campaign>();
     }
 }
