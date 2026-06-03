@@ -1,0 +1,54 @@
+@inject CampaignService CampaignService
+@inject IJSRuntime JSRuntime
+
+<TelerikGrid Data="@campaigns" SelectionMode="GridSelectionMode.Multiple">
+    <GridColumns>
+        <GridCheckboxColumn />
+        <GridColumn Field="@nameof(Campaign.CampaignName)" Title="Campaign Name" />
+        <GridColumn Field="@nameof(Campaign.Active)" Title="Active">
+            <Template>
+                @{
+                    var item = (Campaign)context;
+                }
+                @if (item.Active)
+                {
+                    <span class="badge active">
+                        <TelerikSvgIcon Icon="@SvgIcon.Check" />
+                        Active
+                    </span>
+                }
+                else
+                {
+                    <span class="badge inactive">
+                        <TelerikSvgIcon Icon="@SvgIcon.X" />
+                        Inactive
+                    </span>
+                }
+            </Template>
+        </GridColumn>
+        <GridColumn Field="@nameof(Campaign.RoutingMode)" Title="Routing Mode" />
+        <GridColumn Field="@nameof(Campaign.AssignedExperts)" Title="Assigned Experts">
+            <Template>
+                @{
+                    var item = (Campaign)context;
+                }
+                <span class="expert-cell">
+                    @item.AssignedExperts
+                    <TelerikSvgIcon Icon="@SvgIcon.User" />
+                </span>
+            </Template>
+        </GridColumn>
+    </GridColumns>
+</TelerikGrid>
+
+@code {
+    private List<Campaign> campaigns = [];
+    protected override async Task OnInitializedAsync()
+    {
+        campaigns = await CampaignService.GetCampaignsAsync();
+    }
+    private async Task CopyToClipboardAsync(string text)
+    {
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+    }
+}
