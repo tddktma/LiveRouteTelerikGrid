@@ -39,6 +39,7 @@
 html,
 body {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* background-color: rgb(var(--background)) !important; */
 }
 
 h1:focus {
@@ -282,57 +283,145 @@ div.appbar-bottom {
 } */
 
 /* Telerik Grid Layout Styles */
+/* Mobile */
+@media (max-width: 768px) {
+  /* Row 1 — Search, Filter, Refresh */
+  .k-grid-toolbar > *:nth-child(4),
+  .k-grid-toolbar > *:nth-child(5),
+  .k-grid-toolbar > *:nth-child(6) {
+    order: 1;
+  }
 
-/* ── Desktop ── */
-/* @media (min-width: 769px) {
-    // Hide checkbox and filter
-    .k-grid-toolbar > *:nth-child(1),
-    .k-grid-toolbar > *:nth-child(5) {
-        display: none;
-    }
+  /* Search fills remaining row space */
+  .k-grid-toolbar > *:nth-child(4) {
+    flex: 1;
+  }
 
-    // Delete on the far left
-    .k-grid-toolbar > *:nth-child(3) { order: 1; }
+  .k-grid-toolbar > *:nth-child(4) .k-searchbox,
+  .k-grid-toolbar > *:nth-child(4) .k-searchbox input {
+    width: 100%;
+  }
 
-    // Spacer pushes remaining items to the right
-    .k-grid-toolbar > *:nth-child(2) { order: 2; }
+  /* Invisible row break between the two rows */
+  .k-grid-toolbar::after {
+    content: "";
+    flex-basis: 100%;
+    height: 0;
+    order: 2;
+  }
 
-    // Search and Refresh on the far right
-    .k-grid-toolbar > *:nth-child(4) { order: 3; }
-    .k-grid-toolbar > *:nth-child(6) { order: 4; }
+  /* Row 2 — Checkbox, Spacer, Delete */
+  .k-grid-toolbar > *:nth-child(1),
+  .k-grid-toolbar > *:nth-child(2),
+  .k-grid-toolbar > *:nth-child(3) {
+    order: 3;
+  }
+
+  .k-grid-stack-row {
+    grid-template-columns: auto 1fr auto auto;
+    gap: 0.5rem;
+  }
+
+  .k-grid-stack-row > .k-grid-stack-cell {
+    grid-column: span 4;
+    display: flex;
+    align-items: center;
+  }
+
+  .k-grid-stack-row > .k-grid-stack-cell .k-grid-stack-header {
+    flex-basis: 120px;
+    flex-shrink: 0;
+  }
+
+  .k-grid-stack-row > .k-grid-stack-cell:first-child,
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(2),
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(3),
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(4) {
+    grid-column: span 1;
+  }
+
+  .k-grid-stack-row > .k-grid-stack-cell:first-child .k-grid-stack-header,
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(2) .k-grid-stack-header,
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(3) .k-grid-stack-header,
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(4) .k-grid-stack-header {
+    display: none;
+  }
+
+  .k-grid-stack-row > .k-grid-stack-cell:nth-child(2) .k-grid-stack-content {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+
+  .k-grid-stack-content {
+    overflow: hidden;
+  }
 }
 
-/* ── Mobile ── */
-/* @media (max-width: 768px) {
-    // Row 1 — Search, Filter, Refresh
-    .k-grid-toolbar > *:nth-child(4),
-    .k-grid-toolbar > *:nth-child(5),
-    .k-grid-toolbar > *:nth-child(6) {
-        order: 1;
-    }
+/* Mobile */
+@media (min-width: 769px) {
+  /* Hide checkbox and filter */
+  .k-grid-toolbar > *:nth-child(1),
+  .k-grid-toolbar > *:nth-child(5) {
+    display: none;
+  }
 
-    // Search fills remaining row space
-    .k-grid-toolbar > *:nth-child(4) {
-        flex: 1;
-    }
+  /* Delete button on the far left */
+  .k-grid-toolbar > *:nth-child(3) {
+    order: 1;
+  }
 
-    .k-grid-toolbar > *:nth-child(4) .k-searchbox,
-    .k-grid-toolbar > *:nth-child(4) .k-searchbox input {
-        width: 100%;
-    }
+  /* Spacer pushes remaining items to the right */
+  .k-grid-toolbar > *:nth-child(2) {
+    order: 2;
+  }
 
-    // Invisible row break between the two rows
-    .k-grid-toolbar::after {
-        content: '';
-        flex-basis: 100%;
-        height: 0;
-        order: 2;
-    }
+  /* Search and Refresh on the far right */
+  .k-grid-toolbar > *:nth-child(4) {
+    order: 3;
+  }
+  .k-grid-toolbar > *:nth-child(6) {
+    order: 4;
+  }
+}
 
-    // Row 2 — Checkbox, Spacer, Delete
-    .k-grid-toolbar > *:nth-child(1),
-    .k-grid-toolbar > *:nth-child(2),
-    .k-grid-toolbar > *:nth-child(3) {
-        order: 3;
-    }
+/* Other styles */
+/* .grid-min-width .k-table {
+  min-width: 750px;
 } */
+
+.temp-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.url {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.active {
+  background-color: rgb(var(--badge-primary) / 0.5);
+  color: rgb(var(--badge-foreground));
+}
+
+.inactive {
+  background-color: rgb(var(--badge-background) / 0.5);
+  color: rgb(var(--badge-foreground));
+}

@@ -1,9 +1,22 @@
 @inject CampaignService CampaignService
 @inject IJSRuntime JSRuntime
 
-<TelerikGrid @ref="GridRef" EditMode="@GridEditMode.Popup" Data="@campaigns" SelectionMode="@GridSelectionMode.Multiple"
-             FilterMode="@GridFilterMode.FilterMenu" Pageable="true" Sortable="true" Resizable="true"
-             DataLayoutMode="@(Mobile ? GridDataLayoutMode.Stacked : GridDataLayoutMode.Columns)"
+<TelerikFilter>
+    <FilterFields>
+        <FilterField Name="@(nameof(Campaign.CampaignName))" Type="@(typeof(string))" Label="Campaign Name">
+        </FilterField>
+        <FilterField Name="@(nameof(Campaign.Active))" Type="@(typeof(bool))" Label="Active"></FilterField>
+        <FilterField Name="@(nameof(Campaign.RoutingMode))" Type="@(typeof(string))" Label="Routing Mode"></FilterField>
+        <FilterField Name="@(nameof(Campaign.AssignedExperts))" Type="@(typeof(int))" Label="Assigned Experts">
+        </FilterField>
+        <FilterField Name="@(nameof(Campaign.LiveRouteUrl))" Type="@(typeof(string))" Label="LiveRoute URL">
+        </FilterField>
+    </FilterFields>
+</TelerikFilter>
+
+<TelerikGrid @ref="GridRef" Class="grid-min-width" EditMode="@GridEditMode.Popup" Data="@campaigns"
+             SelectionMode="@GridSelectionMode.Multiple" FilterMode="@GridFilterMode.FilterMenu" Pageable="true" Sortable="true"
+             Resizable="true" DataLayoutMode="@(Mobile ? GridDataLayoutMode.Stacked : GridDataLayoutMode.Columns)"
              SelectedItems="@SelectedCampaigns"
              SelectedItemsChanged="@( (IEnumerable<Campaign> newSelected) => OnRowSelect(newSelected) )">
     <GridSettings>
@@ -13,6 +26,21 @@
         <GridToolBarSettings OverflowMode="GridToolBarOverflowMode.None" ShowInactiveTools="true">
         </GridToolBarSettings>
     </GridSettings>
+
+    @* CSS approach *@
+    <GridToolBar>
+        <GridToolBarCustomTool>
+            <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
+                             Indeterminate="@IsIndeterminate" />
+        </GridToolBarCustomTool>
+        <GridToolBarSpacerTool />
+        <GridToolBarDeleteTool>Delete Campaign (@SelectedCampaigns.Count())</GridToolBarDeleteTool>
+        <GridToolBarSearchBoxTool Placeholder="Search keywords..." />
+        <GridToolBarFilterTool />
+        <GridToolBarCustomTool>
+            <TelerikButton Icon="@SvgIcon.ArrowRotateCw" FillMode="@ThemeConstants.Button.FillMode.Outline" />
+        </GridToolBarCustomTool>
+    </GridToolBar>
 
     @* Non-CSS approach *@
     @* <GridToolBar>
@@ -43,36 +71,20 @@
         }
     </GridToolBar> *@
 
-    @* CSS approach *@
-    @* <GridToolBar>
-        <GridToolBarCustomTool>
-            <span class="toolbar-select-all">
-                <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
-                                 Indeterminate="@IsIndeterminate" />
-            </span>
-        </GridToolBarCustomTool>
-        <GridToolBarSpacerTool />
-        <GridToolBarDeleteTool>Delete Campaign (@SelectedCampaigns.Count())</GridToolBarDeleteTool>
-        <GridToolBarSearchBoxTool />
-        <GridToolBarFilterTool />
-        <GridToolBarCustomTool>
-            <TelerikButton Icon="@SvgIcon.ArrowRotateCw" FillMode="@ThemeConstants.Button.FillMode.Outline" />
-        </GridToolBarCustomTool>
-    </GridToolBar> *@
-
     @* GridToolBarTemplate approach (Does not support built-in adaptive) *@
-    <GridToolBarTemplate>
+    @* <GridToolBarTemplate>
         <div style="display: flex; width: 100%; justify-content: space-between;">
             <TelerikCheckBox Value="@IsAllSelected" ValueChanged="@((bool val) => OnSelectAllChanged(val))"
                              Indeterminate="@IsIndeterminate" />
             <GridCommandButton Command="Delete" Icon="@SvgIcon.Trash">Delete Campaign (@SelectedCampaigns.Count())
             </GridCommandButton>
         </div>
-    </GridToolBarTemplate>
+    </GridToolBarTemplate> *@
 
     <GridColumns>
         <GridCheckboxColumn />
-        <GridColumn Field="@nameof(Campaign.CampaignName)" Title="Campaign Name" />
+        <GridColumn Field="@nameof(Campaign.CampaignName)" Title="Campaign Name">
+        </GridColumn>
         <GridColumn Field="@nameof(Campaign.Active)" Title="Active">
             <Template>
                 @{
@@ -94,6 +106,19 @@
                 }
             </Template>
         </GridColumn>
+        <GridColumn Visible="@Mobile">
+            <Template>
+                @{
+                    var item = (Campaign)context;
+                }
+                <TelerikDropDownButton Icon="@SvgIcon.MoreVertical">
+                    <DropDownButtonItems>
+                        <DropDownButtonItem Icon="@SvgIcon.Pencil">Edit</DropDownButtonItem>
+                        <DropDownButtonItem Icon="@SvgIcon.Trash">Delete</DropDownButtonItem>
+                    </DropDownButtonItems>
+                </TelerikDropDownButton>
+            </Template>
+        </GridColumn>
         <GridColumn Field="@nameof(Campaign.RoutingMode)" Title="Routing Mode" />
         <GridColumn Field="@nameof(Campaign.AssignedExperts)" Title="Assigned Experts">
             <Template>
@@ -112,7 +137,7 @@
                     var item = (Campaign)context;
                 }
                 <span class="temp-cell">
-                    <span title="@item.LiveRouteUrl">@item.LiveRouteUrl</span>
+                    <span class="url" title="@item.LiveRouteUrl">@item.LiveRouteUrl</span>
                     <TelerikButton Icon="@SvgIcon.Copy" FillMode="@ThemeConstants.Button.FillMode.Outline"
                                    Size="@ThemeConstants.Button.Size.Small" Class="btn-copy"
                                    OnClick="@(() => CopyToClipboardAsync(item.LiveRouteUrl))" />
@@ -120,8 +145,18 @@
             </Template>
         </GridColumn>
         <GridColumn Field="@nameof(Campaign.TrafficSource)" Title="Traffic Source" />
-        <GridColumn Field="@nameof(Campaign.Availability)" Title="Availability" />
-        <GridCommandColumn Title="Actions">
+        <GridColumn Field="@nameof(Campaign.Availability)" Title="Availability">
+            <Template>
+                @{
+                    var item = (Campaign)context;
+                }
+                <span class=" temp-cell">
+                    @item.Availability
+                    <TelerikSvgIcon Icon="@SvgIcon.Clock" />
+                </span>
+            </Template>
+        </GridColumn>
+        <GridCommandColumn Title="Actions" Visible="!Mobile">
             <GridCommandButton Class="btn-edit" Command="Edit" Icon="@SvgIcon.Pencil"></GridCommandButton>
             <GridCommandButton Class="btn-delete" Command="Delete" Icon="@SvgIcon.Trash"></GridCommandButton>
         </GridCommandColumn>
